@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Moyenne Calculator - Mobile</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        padding: 10px;
+    }
+    h1 {
+        text-align: center;
+        font-size: 22px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        margin-top: 15px;
+    }
+    th, td {
+        border: 1px solid #ccc;
+        padding: 6px;
+        text-align: center;
+        font-size: 14px;
+    }
+    th {
+        background: #eee;
+    }
+    input {
+        width: 60px;
+        font-size: 14px;
+        padding: 3px;
+    }
+    button {
+        margin-top: 12px;
+        padding: 10px 15px;
+        font-size: 16px;
+        width: 100%;
+        cursor: pointer;
+    }
+    .result {
+        margin-top: 15px;
+        font-size: 18px;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    /* Responsive for mobile */
+    @media screen and (max-width: 480px) {
+        table, thead, tbody, th, td, tr {
+            display: block;
+        }
+        th {
+            display: none;
+        }
+        td {
+            text-align: right;
+            padding-left: 50%;
+            position: relative;
+        }
+        td::before {
+            content: attr(data-label);
+            position: absolute;
+            left: 10px;
+            font-weight: bold;
+            text-align: left;
+        }
+    }
+</style>
+</head>
+<body>
+
+<h1>Moyenne Calculator</h1>
+
+<table>
+    <tbody id="modules">
+        <tr>
+            <td data-label="Module">Analysis</td>
+            <td data-label="TD"><input type="number" min="0" max="20"></td>
+            <td data-label="TP"><input type="number" min="0" max="20"></td>
+            <td data-label="Exam"><input type="number" min="0" max="20"></td>
+            <td data-label="Coeff">4</td>
+            <td data-label="Moyenne" class="moyenne">-</td>
+        </tr>
+        <tr>
+            <td data-label="Module">Algebra</td>
+            <td data-label="TD"><input type="number" min="0" max="20"></td>
+            <td data-label="TP"><input type="number" min="0" max="20"></td>
+            <td data-label="Exam"><input type="number" min="0" max="20"></td>
+            <td data-label="Coeff">3</td>
+            <td data-label="Moyenne" class="moyenne">-</td>
+        </tr>
+        <tr>
+            <td data-label="Module">ADS</td>
+            <td data-label="TD"><input type="number" min="0" max="20"></td>
+            <td data-label="TP"><input type="number" min="0" max="20"></td>
+            <td data-label="Exam"><input type="number" min="0" max="20"></td>
+            <td data-label="Coeff">4</td>
+            <td data-label="Moyenne" class="moyenne">-</td>
+        </tr>
+        <tr>
+            <td data-label="Module">MS</td>
+            <td data-label="TD"><input type="number" min="0" max="20"></td>
+            <td data-label="TP"><input type="number" min="0" max="20"></td>
+            <td data-label="Exam"><input type="number" min="0" max="20"></td>
+            <td data-label="Coeff">3</td>
+            <td data-label="Moyenne" class="moyenne">-</td>
+        </tr>
+        <tr>
+            <td data-label="Module">Physics</td>
+            <td data-label="TD"><input type="number" min="0" max="20"></td>
+            <td data-label="TP"><input type="number" min="0" max="20"></td>
+            <td data-label="Exam"><input type="number" min="0" max="20"></td>
+            <td data-label="Coeff">1</td>
+            <td data-label="Moyenne" class="moyenne">-</td>
+        </tr>
+        <tr>
+            <td data-label="Module">English</td>
+            <td data-label="TD"><input type="number" min="0" max="20"></td>
+            <td data-label="TP"><input type="number" min="0" max="20"></td>
+            <td data-label="Exam"><input type="number" min="0" max="20"></td>
+            <td data-label="Coeff">1</td>
+            <td data-label="Moyenne" class="moyenne">-</td>
+        </tr>
+        <tr>
+            <td data-label="Module">Open Source</td>
+            <td data-label="TD"><input type="number" min="0" max="20"></td>
+            <td data-label="TP"><input type="number" min="0" max="20"></td>
+            <td data-label="Exam"><input type="number" min="0" max="20"></td>
+            <td data-label="Coeff">2</td>
+            <td data-label="Moyenne" class="moyenne">-</td>
+        </tr>
+    </tbody>
+</table>
+
+<button onclick="calculate()">📊 Calculate Moyenne</button>
+
+<div class="result" id="finalResult"></div>
+
+<script>
+function calculate() {
+    let total = 0;
+    let totalCoeff = 0;
+
+    document.querySelectorAll("#modules tr").forEach(row => {
+        const inputs = row.querySelectorAll("input");
+        const td = parseFloat(inputs[0].value);
+        const tp = parseFloat(inputs[1].value);
+        const exam = parseFloat(inputs[2].value);
+        const coeff = parseFloat(row.children[4].textContent);
+
+        if (isNaN(exam)) return; // Must have exam
+
+        let moyenne;
+
+        if (isNaN(td) && isNaN(tp)) {
+            moyenne = exam; // 100% exam
+        } else if (isNaN(tp)) {
+            moyenne = td * 0.4 + exam * 0.6; // TD only
+        } else {
+            moyenne = td * 0.2 + tp * 0.2 + exam * 0.6; // Normal case
+        }
+
+        row.querySelector(".moyenne").textContent = moyenne.toFixed(2);
+        total += moyenne * coeff;
+        totalCoeff += coeff;
+    });
+
+    if (totalCoeff > 0) {
+        document.getElementById("finalResult").textContent =
+            "Final Moyenne: " + (total / totalCoeff).toFixed(2) + " / 20";
+    }
+}
+</script>
+
+</body>
+</html>
